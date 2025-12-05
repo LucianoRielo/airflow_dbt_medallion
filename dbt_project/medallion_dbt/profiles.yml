@@ -1,0 +1,8 @@
+medallion_dbt:                       # Debe coincidir con el "profile:" en dbt_project.yml
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('AIRFLOW_HOME') }}/duckdb/database.duckdb"
+      threads: 4
+      schema: main               # DuckDB usa schemas tipo "namespaces"
