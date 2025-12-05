@@ -1,4 +1,4 @@
-# 🚀 Guía de Configuración: Airflow + dbt + DuckDB
+# Guía de Configuración: Airflow + dbt + DuckDB
 
 Este documento resume cómo instalar, configurar y ejecutar un flujo de trabajo basado en **Apache Airflow**, **dbt Core** y **DuckDB**, siguiendo la lógica de una **Medallion Architecture** (bronze -> silver).
 
