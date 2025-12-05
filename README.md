@@ -170,3 +170,64 @@ SELECT * FROM ventas_clean;
 ```
 
 # **3. Agregar tasks en el DAG que sean Airflow + dbt**
+
+Creamos un nuevo modelo dbt que lea las ventas clean `dbt_project/medallion_dbt/models/fact_ventas.sql`.
+
+```sql
+-- models/fact_ventas.sql
+select
+    *
+from read_csv_auto(
+    '{{ env_var("AIRFLOW_HOME") }}/data/clean/ventas_{{ var("ds") }}_clean.csv'
+);
+```
+
+### Test dbt
+
+En la misma carpeta de `models\` creamos `schema.yml`:
+
+```yml
+version: 2
+
+models:
+  - name: fact_ventas
+    description: "Tabla de ventas cargada desde el CSV limpio"
+    columns:
+      - name: id
+        tests:
+          - not_null
+      - name: monto
+        tests:
+          - not_null
+```
+
+Con esto, dbt test va a:
+- fallar si id tiene NULLs
+- fallar si monto tiene NULLs
+
+
+### Probar dbt a mano antes de meter Airflow
+
+Parado en `dbt_project/medallion_dbt`:
+
+```bash
+export DBT_PROFILES_DIR=$(pwd)               # ya lo tenías
+export AIRFLOW_HOME=/ruta/a/tu/proyecto      # si no está exportado en esta shell
+
+dbt run --vars '{ds: "2025-12-05"}'
+dbt test --vars '{ds: "2025-12-05"}'
+```
+
+- `dbt run` debería crear la tabla `fact_ventas` en `duckdb/database.duckdb`.
+- `dbt test` debería correr los tests definidos en `schema.yml`.
+
+Si funciona, listos para ir a Airflow.
+
+### Extender el DAG de Airflow con las tasks de dbt
+
+Tomamos el DAG anterior y le agregamos:
+
+- `run_dbt_models` → corre `dbt run`
+- `run_dbt_tests_and_write_file` → corre `dbt test` y escribe un archivo con “PASSED” o “FAILED”.
+
+Todo en un solo archivo `dags/medallion_dag.py`

@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: fact_ventas
+    description: "Tabla de ventas cargada desde el CSV limpio"
+    columns:
+      - name: id
+        tests:
+          - not_null
+      - name: monto
+        tests:
+          - not_null
