@@ -25,7 +25,6 @@ pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}
 ```bash
 export AIRFLOW_HOME=$(pwd)
 airflow standalone
-
 ```
 
 Esto creará automáticamente la estructura mínima de Airflow dentro de tu directorio actual.
@@ -62,10 +61,13 @@ tu_repo/
 ## Instalación
 
 ```bash
-source venv/bin/activate
-pip install dbt-core dbt-duckdb
+
 
 cd dbt_project
+
+python3 -m venv venv
+source venv/bin/activate
+pip install dbt-core dbt-duckdb
 pip install -r requirements.txt
 
 ```
