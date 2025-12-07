@@ -78,7 +78,7 @@ with DAG(
         df = pd.read_csv(raw_path)                        # Lee el CSV raw a un DataFrame
 
         # ============================================================
-        # 🧹 INICIO BLOQUE DE LIMPIEZA (modificable según tus datos)
+        # INICIO BLOQUE DE LIMPIEZA (modificable según tus datos)
         # ============================================================
         df = df.dropna(how="all")                         # Elimina filas completamente vacías
         df = df.drop_duplicates()                         # Elimina filas duplicadas
@@ -91,7 +91,7 @@ with DAG(
             for c in df.columns
         ]
         # ============================================================
-        # 🧹 FIN BLOQUE DE LIMPIEZA
+        # FIN BLOQUE DE LIMPIEZA
         # ============================================================
 
         df.to_csv(clean_path, index=False)                # Guarda el CSV limpio (silver)
@@ -101,7 +101,7 @@ with DAG(
     bronze_task = bronze_to_silver()                      # Instancia la task en el DAG
 
     # ===========================================
-    # TASK 2 — SILVER → DUCKDB via dbt run
+    # TASK 2 — SILVER -> DUCKDB via dbt run
     # ===========================================
     def run_dbt_models(ds: str, **context):               # Función para correr dbt run
         """
@@ -111,7 +111,7 @@ with DAG(
 
         QUALITY_DIR.mkdir(parents=True, exist_ok=True)    # Asegura carpeta de calidad
 
-        env = os.environ.copy()                           # 👈 Partimos del entorno actual (incluye PATH)
+        env = os.environ.copy()                           # Partimos del entorno actual (incluye PATH)
         env["DBT_PROFILES_DIR"] = str(DBT_DIR)            # dbt usará el profiles.yml de este proyecto
         env["AIRFLOW_HOME"] = str(BASE_DIR)               # Para env_var('AIRFLOW_HOME') en modelos dbt
 
@@ -125,7 +125,7 @@ with DAG(
         subprocess.run(
             cmd,
             cwd=str(DBT_DIR),                             # Directorio del proyecto dbt
-            env=env,                                      # 👈 ahora tiene PATH correcto
+            env=env,                                      # ahora tiene PATH correcto
             check=True,
         )
 
